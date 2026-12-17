@@ -25,7 +25,7 @@ pipeline {
         stage('Verify Deployment') {
             steps {
                 sh '''
-                curl -f http://172.16.36.131:8080
+                curl -f http://172.16.36.129:8081
                 '''
             }
         }
