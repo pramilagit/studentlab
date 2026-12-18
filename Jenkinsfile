@@ -30,4 +30,41 @@ pipeline {
             }
         }
     }
+    post {
+    success {
+        emailext(
+            subject: "SUCCESS: StudentLab Deployment",
+            body: """
+Hello,
+
+StudentLab pipeline completed successfully.
+
+Job: ${env.JOB_NAME}
+Build Number: ${env.BUILD_NUMBER}
+Build URL: ${env.BUILD_URL}
+
+Your website has been deployed successfully.
+""",
+            to: "pramila.kanaujiya@gmail.com"
+        )
+    }
+
+    failure {
+        emailext(
+            subject: "FAILURE: StudentLab Deployment",
+            body: """
+Hello,
+
+StudentLab pipeline failed.
+
+Job: ${env.JOB_NAME}
+Build Number: ${env.BUILD_NUMBER}
+Build URL: ${env.BUILD_URL}
+
+Please check the Jenkins console output.
+""",
+            to: "pramila.kanaujiya@gmail.com"
+        )
+    }
+}
 }
