@@ -15,6 +15,15 @@ pipeline {
             }
         }
 
+         stage('Build Docker Image') {
+            steps {
+               sh '''
+               docker build -t studentlab:${BUILD_NUMBER} .
+               docker images
+        '''
+                 }
+            }
+
         stage('Deploy') {
             steps {
                 sh '''
@@ -22,6 +31,7 @@ pipeline {
                 '''
             }
         }
+       
         stage('Verify Deployment') {
             steps {
                 sh '''
@@ -29,7 +39,11 @@ pipeline {
                 '''
             }
         }
+
+        
     }
+
+
     post {
     success {
         emailext(
