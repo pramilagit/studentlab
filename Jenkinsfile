@@ -22,9 +22,40 @@ pipeline {
                docker images
         '''
                  }
-            }
+            } 
 
-        stage('Deploy') {
+             stage('Docker image check'){
+            steps{
+                sh '''
+                docker images | grep studentlab
+                '''
+            }
+                
+        }
+        stage('Push image on NEXUS'){
+            steps{
+                script{
+                    withCredentials([usernamePassword(
+                    credentialsId: 'nexus-docker-cred',
+                    usernameVariable: 'NEXUS_USER',
+                    passwordVariable: 'NEXUS_PASS'
+            )]) {
+
+                sh '''
+                  docker tag studentlab:${BUILD_NUMBER} \
+                  172.16.36.129:9070/studentlab:v1-${BUILD_NUMBER}
+
+                 docker push \
+                 172.16.36.129:9070/studentlab:v1-${BUILD_NUMBER}
+               '''
+
+               }
+            }
+        }
+     }
+            
+/*
+         stage('Deploy') {
             steps {
                 sh '''
                 rsync -av --delete --exclude='.git/' --exclude='Jenkinsfile' ./ root@172.16.36.129:/var/lib/docker/volumes/apachevol/_data/
@@ -80,5 +111,6 @@ Please check the Jenkins console output.
             to: "pramila.kanaujiya@gmail.com"
         )
     }
-}
+ }   */
+
 }
