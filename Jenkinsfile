@@ -60,7 +60,7 @@ pipeline {
         }
      }
             
-    stage('Deploy') {
+  /*  stage('Deploy') {
            steps {
                 sh '''
                 rsync -av --delete --exclude='.git/' --exclude='Jenkinsfile' ./ root@172.16.36.129:/var/lib/docker/volumes/apachevol/_data/
