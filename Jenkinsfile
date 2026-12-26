@@ -47,6 +47,12 @@ pipeline {
 
                  docker push \
                  172.16.36.129:9070/studentlab:v1-${BUILD_NUMBER}
+
+                 docker tag studentlab:${BUILD_NUMBER} \
+                172.16.36.129:9070/studentlab:latest
+
+                docker push \
+                172.16.36.129:9070/studentlab:latest
                '''
 
                }
@@ -54,9 +60,8 @@ pipeline {
         }
      }
             
-/*
-         stage('Deploy') {
-            steps {
+    stage('Deploy') {
+           steps {
                 sh '''
                 rsync -av --delete --exclude='.git/' --exclude='Jenkinsfile' ./ root@172.16.36.129:/var/lib/docker/volumes/apachevol/_data/
                 '''
@@ -111,7 +116,7 @@ Please check the Jenkins console output.
             to: "pramila.kanaujiya@gmail.com"
         )
     } */
-    
+
  }   
 
 }
