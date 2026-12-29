@@ -78,16 +78,14 @@ pipeline {
 
 stage('Deploy using Docker Compose') {
     steps {
-        sshagent(['studentlab-deploy-ssh']) {
-            sh '''
-                ssh -o StrictHostKeyChecking=no ipst@172.16.36.205 "
-                    cd /opt/studentlab &&
-                    echo IMAGE_TAG=v1-${BUILD_NUMBER} > .env &&
-                    docker compose pull &&
-                    docker compose up -d
-                "
-            '''
-        }
+        sh '''
+            ssh -o StrictHostKeyChecking=no ubuntu@172.16.36.205 "
+                cd /opt/studentlab &&
+                echo IMAGE_TAG=v1-${BUILD_NUMBER} > .env &&
+                docker compose pull &&
+                docker compose up -d
+            "
+        '''
     }
 }
             
