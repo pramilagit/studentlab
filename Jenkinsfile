@@ -3,19 +3,19 @@ pipeline {
 
     stages {
 
-        stage('Checkout') {
+        stage('1.Checkout') {
             steps {
                 echo 'Source downloaded'
             }
         }
 
-        stage('Verify') {
+        stage('2.Verify the downloaded source code') {
             steps {
                 sh 'ls -la'
             }
         }
 
-         stage('Build Docker Image') {
+         stage('3.Build Docker Image') {
             steps {
                sh '''
                docker build -t studentlab:${BUILD_NUMBER} .
@@ -24,7 +24,7 @@ pipeline {
                  }
             } 
 
-             stage('Docker image check'){
+             stage('4.Docker image check'){
             steps{
                 sh '''
                 docker images | grep studentlab
@@ -32,13 +32,14 @@ pipeline {
             }
                 
         }
-        stage('Push image on NEXUS'){
+        stage('5. Push image on NEXUS'){
             steps{
                 script{
                     withCredentials([usernamePassword(
                     credentialsId: 'nexus-docker-cred',
                     usernameVariable: 'NEXUS_USER',
                     passwordVariable: 'NEXUS_PASS'
+
             )]) {
 
                 sh '''
@@ -59,8 +60,38 @@ pipeline {
             }
         }
      }
+
+     stage('6.Deploy using Docker Compose') {
+    steps {
+        sshagent(['studentlab-deploy-ssh']) {
+            sh '''
+                ssh -o StrictHostKeyChecking=no ipst@172.16.36.205 "
+                    cd /opt/studentlab &&
+                    echo IMAGE_TAG=v1-${BUILD_NUMBER} > .env &&
+                    docker compose pull &&
+                    docker compose up -d
+                "
+            '''
+        }
+    }
+}
+
+stage('Deploy using Docker Compose') {
+    steps {
+        sshagent(['studentlab-deploy-ssh']) {
+            sh '''
+                ssh -o StrictHostKeyChecking=no ipst@172.16.36.205 "
+                    cd /opt/studentlab &&
+                    echo IMAGE_TAG=v1-${BUILD_NUMBER} > .env &&
+                    docker compose pull &&
+                    docker compose up -d
+                "
+            '''
+        }
+    }
+}
             
-  /*  stage('Deploy') {
+  /*  stage('6.Deploy') {
            steps {
                 sh '''
                 rsync -av --delete --exclude='.git/' --exclude='Jenkinsfile' ./ root@172.16.36.129:/var/lib/docker/volumes/apachevol/_data/
@@ -68,7 +99,7 @@ pipeline {
             }
         }
        
-        stage('Verify Deployment') {
+        stage('7.Verify Deployment') {
             steps {
                 sh '''
                 curl -f http://172.16.36.129:8081
