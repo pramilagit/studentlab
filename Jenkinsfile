@@ -79,7 +79,7 @@ pipeline {
 stage('Deploy using Docker Compose') {
     steps {
         sh '''
-            ssh -o StrictHostKeyChecking=no ubuntu@172.16.36.205 "
+            ssh -o StrictHostKeyChecking=no ipst@172.16.36.205 "
                 cd /opt/studentlab &&
                 echo IMAGE_TAG=v1-${BUILD_NUMBER} > .env &&
                 docker compose pull &&
