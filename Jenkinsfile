@@ -67,8 +67,8 @@ pipeline {
         sh '''
             ssh -o StrictHostKeyChecking=no ipst@172.16.36.205 "
                 cd /opt/studentlab &&
-                echo IMAGE_TAG=v1-${BUILD_NUMBER} > .env &&
-                docker compose pull &&
+                docker pull 172.16.36.129:9070/studentlab:latest &&
+                docker compose down &&
                 docker compose up -d
             "
         '''
